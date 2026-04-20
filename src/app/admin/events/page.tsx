@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getEvents, addEvent, getLoggedInUser } from '@/lib/store';
+import { useState } from 'react';
+import { addEvent, useEvents, useLoggedInUser } from '@/lib/store';
 import { formatDate } from '@/lib/utils';
-import { CampusEvent, EventCategory } from '@/lib/types';
+import { EventCategory } from '@/lib/types';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 
@@ -28,16 +28,10 @@ const INITIAL_FORM = {
 };
 
 export default function AdminEventsPage() {
-  const [events, setEvents] = useState<CampusEvent[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(INITIAL_FORM);
-  const [userId, setUserId] = useState('');
-
-  useEffect(() => {
-    const user = getLoggedInUser();
-    if (user) setUserId(user.id);
-    setEvents(getEvents());
-  }, []);
+  const events = useEvents();
+  const userId = useLoggedInUser()?.id ?? '';
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -51,7 +45,6 @@ export default function AdminEventsPage() {
       maxParticipants: form.maxParticipants,
       createdBy: userId,
     });
-    setEvents(getEvents());
     setForm(INITIAL_FORM);
     setShowModal(false);
   }

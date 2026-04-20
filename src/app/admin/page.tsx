@@ -1,23 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getLoggedInUser, getComplaints, getEvents, getLostFound } from '@/lib/store';
+import { useLoggedInUser, useComplaints, useEvents, useLostFound } from '@/lib/store';
 import { MOCK_USERS } from '@/lib/mock-data';
 import { StatCard } from '@/components/ui/StatCard';
-import { User } from '@/lib/types';
 
 export default function AdminDashboard() {
-  const [user, setUser] = useState<User | null>(null);
-  const [stats, setStats] = useState({ students: 0, pendingComplaints: 0, upcomingEvents: 0, openLostItems: 0 });
+  const user = useLoggedInUser();
+  const complaints = useComplaints();
+  const events = useEvents();
+  const lostFound = useLostFound();
 
-  useEffect(() => {
-    setUser(getLoggedInUser());
-    const students = MOCK_USERS.filter((u) => u.role === 'student' && !u.isAlumni).length;
-    const pendingComplaints = getComplaints().filter((c) => c.status === 'pending' || c.status === 'in_progress').length;
-    const upcomingEvents = getEvents().filter((e) => new Date(e.eventDate) > new Date()).length;
-    const openLostItems = getLostFound().filter((i) => i.status === 'open').length;
-    setStats({ students, pendingComplaints, upcomingEvents, openLostItems });
-  }, []);
+  const stats = {
+    students: MOCK_USERS.filter((entry) => entry.role === 'student' && !entry.isAlumni).length,
+    pendingComplaints: complaints.filter((complaint) => complaint.status === 'pending' || complaint.status === 'in_progress').length,
+    upcomingEvents: events.filter((event) => new Date(event.eventDate) > new Date()).length,
+    openLostItems: lostFound.filter((item) => item.status === 'open').length,
+  };
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">

@@ -2,19 +2,19 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { getLoggedInUser } from '@/lib/store';
+import { useLoggedInUser } from '@/lib/store';
 
 export default function Home() {
   const router = useRouter();
+  const user = useLoggedInUser();
 
   useEffect(() => {
-    const user = getLoggedInUser();
     if (user) {
       router.replace(user.role === 'admin' || user.role === 'faculty' ? '/admin' : '/dashboard');
     } else {
       router.replace('/login');
     }
-  }, [router]);
+  }, [router, user]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">

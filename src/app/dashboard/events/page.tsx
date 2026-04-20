@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getEvents, registerForEvent, unregisterFromEvent, getLoggedInUser } from '@/lib/store';
+import { useState } from 'react';
+import { registerForEvent, unregisterFromEvent, useEvents, useLoggedInUser } from '@/lib/store';
 import { formatDate } from '@/lib/utils';
-import { CampusEvent, EventCategory } from '@/lib/types';
+import { EventCategory } from '@/lib/types';
 import { Badge } from '@/components/ui/Badge';
 
 const CATEGORIES: { label: string; value: EventCategory | 'all' }[] = [
@@ -34,15 +34,9 @@ const DATE_CHIP_COLORS: Record<string, string> = {
 };
 
 export default function EventsFeed() {
-  const [events, setEvents] = useState<CampusEvent[]>([]);
   const [filter, setFilter] = useState<EventCategory | 'all'>('all');
-  const [userId, setUserId] = useState<string>('');
-
-  useEffect(() => {
-    const user = getLoggedInUser();
-    if (user) setUserId(user.id);
-    setEvents(getEvents());
-  }, []);
+  const events = useEvents();
+  const userId = useLoggedInUser()?.id ?? '';
 
   function handleToggleRegister(eventId: string) {
     const event = events.find((e) => e.id === eventId);
@@ -55,7 +49,6 @@ export default function EventsFeed() {
       if (event.registeredCount >= event.maxParticipants) return;
       registerForEvent(eventId, userId);
     }
-    setEvents(getEvents());
   }
 
   const filtered = filter === 'all' ? events : events.filter((e) => e.category === filter);

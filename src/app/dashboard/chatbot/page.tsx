@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { getChatMessages, addChatMessage, clearChat } from '@/lib/store';
+import { addChatMessage, clearChat, useChatMessages } from '@/lib/store';
 import { getChatbotResponse } from '@/lib/chatbot';
-import { ChatMessage } from '@/lib/types';
 
 const SUGGESTED_CHIPS = [
   'Library hours?',
@@ -70,15 +69,11 @@ function formatInline(text: string, keyPrefix: string): React.ReactNode[] {
 }
 
 export default function ChatbotPage() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const messages = useChatMessages();
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    setMessages(getChatMessages());
-  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -88,22 +83,19 @@ export default function ChatbotPage() {
     const trimmed = text.trim();
     if (!trimmed || isTyping) return;
 
-    const userMsg = addChatMessage({ role: 'user', content: trimmed });
-    setMessages((prev) => [...prev, userMsg]);
+    addChatMessage({ role: 'user', content: trimmed });
     setInput('');
     setIsTyping(true);
 
     setTimeout(() => {
       const response = getChatbotResponse(trimmed);
-      const assistantMsg = addChatMessage({ role: 'assistant', content: response });
-      setMessages((prev) => [...prev, assistantMsg]);
+      addChatMessage({ role: 'assistant', content: response });
       setIsTyping(false);
     }, 300);
   }
 
   function handleClear() {
     clearChat();
-    setMessages([]);
   }
 
   return (

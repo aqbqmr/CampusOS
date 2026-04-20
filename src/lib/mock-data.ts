@@ -3,9 +3,9 @@ import { User, Subject, AttendanceRecord, LostFoundItem, MessMenu, FoodRating, C
 export const MOCK_USERS: User[] = [
   {
     id: 'student-1',
-    fullName: 'Rahul Sharma',
+    fullName: 'Aakib Siddiki',
     rollNumber: 'CS22B1045',
-    email: 'rahul.sharma@nitt.edu',
+    email: 'aakib.19851@gnindia.dronacharya.info',
     phone: '+91 98765 43210',
     department: 'CSE',
     batchYear: 2022,

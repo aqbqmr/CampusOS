@@ -2,25 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getLoggedInUser } from '@/lib/store';
+import { useLoggedInUser } from '@/lib/store';
 import { StudentSidebar } from '@/components/dashboard/StudentSidebar';
 import { ChatWidget } from '@/components/dashboard/ChatWidget';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [ready, setReady] = useState(false);
+  const user = useLoggedInUser();
 
   useEffect(() => {
-    const user = getLoggedInUser();
     if (!user || user.role === 'admin' || user.role === 'faculty') {
       router.replace(user ? '/admin' : '/login');
-    } else {
-      setReady(true);
     }
-  }, [router]);
+  }, [router, user]);
 
-  if (!ready) return null;
+  if (!user || user.role === 'admin' || user.role === 'faculty') return null;
 
   return (
     <div className="min-h-screen bg-background">

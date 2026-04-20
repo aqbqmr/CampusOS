@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { MOCK_MESS_MENU } from '@/lib/mock-data';
-import { getFoodRatings, addFoodRating, getLoggedInUser } from '@/lib/store';
+import { addFoodRating, useFoodRatings, useLoggedInUser } from '@/lib/store';
 import { getDayName, getCurrentMealType } from '@/lib/utils';
-import { MessMenu, FoodRating } from '@/lib/types';
+import { MessMenu } from '@/lib/types';
 
 const MEAL_EMOJI: Record<string, string> = {
   breakfast: '\u{1F305}',
@@ -49,27 +49,15 @@ function StarRating({
 }
 
 export default function MessMenuPage() {
-  const [ratings, setRatings] = useState<FoodRating[]>([]);
-  const [userId, setUserId] = useState<string>('');
-  const [userRating, setUserRating] = useState<number>(0);
+  const ratings = useFoodRatings();
+  const userId = useLoggedInUser()?.id ?? '';
 
   const today = new Date().getDay();
   const todayStr = new Date().toISOString().split('T')[0];
   const currentMeal = getCurrentMealType();
-
-  useEffect(() => {
-    const user = getLoggedInUser();
-    if (user) setUserId(user.id);
-    const r = getFoodRatings();
-    setRatings(r);
-
-    if (user) {
-      const existing = r.find(
-        (fr) => fr.mealDate === todayStr && fr.mealType === currentMeal && fr.ratedBy === user.id
-      );
-      if (existing) setUserRating(existing.rating);
-    }
-  }, [todayStr, currentMeal]);
+  const userRating = ratings.find(
+    (rating) => rating.mealDate === todayStr && rating.mealType === currentMeal && rating.ratedBy === userId
+  )?.rating ?? 0;
 
   const getTodayMeals = useCallback((): MessMenu[] => {
     return MEAL_ORDER.map(
@@ -97,8 +85,6 @@ export default function MessMenuPage() {
       rating: star,
       ratedBy: userId,
     });
-    setUserRating(star);
-    setRatings(getFoodRatings());
   };
 
   const todayMeals = getTodayMeals();

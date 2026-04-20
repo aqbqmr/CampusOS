@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { getLoggedInUser, getEvents, getComplaints, getLostFound, getAttendanceRecords } from '@/lib/store';
+import { useLoggedInUser, useEvents, useComplaints, useLostFound, useAttendanceRecords } from '@/lib/store';
 import { MOCK_SUBJECTS } from '@/lib/mock-data';
 import { calculateSubjectAttendance, calculateOverallAttendance, getGreeting } from '@/lib/utils';
 import { StatCard } from '@/components/ui/StatCard';
-import { User } from '@/lib/types';
 
 const QUICK_ACTIONS = [
   { href: '/dashboard/chatbot', label: 'AI Chat', color: 'bg-accent/10 text-accent', icon: <path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /> },
@@ -18,31 +16,22 @@ const QUICK_ACTIONS = [
 ];
 
 export default function DashboardHome() {
-  const [user, setUser] = useState<User | null>(null);
-  const [overallAttendance, setOverallAttendance] = useState(0);
-  const [upcomingEvents, setUpcomingEvents] = useState(0);
-  const [myComplaints, setMyComplaints] = useState(0);
-  const [openLostItems, setOpenLostItems] = useState(0);
+  const user = useLoggedInUser();
+  const events = useEvents();
+  const complaints = useComplaints();
+  const lostFound = useLostFound();
+  const attendanceRecords = useAttendanceRecords();
 
-  useEffect(() => {
-    const u = getLoggedInUser();
-    setUser(u);
-    if (!u) return;
-
-    const records = getAttendanceRecords();
-    const studentRecords = records.filter((r) => r.studentId === u.id);
-    const subjectData = MOCK_SUBJECTS.map((s) => calculateSubjectAttendance(s, studentRecords));
-    setOverallAttendance(calculateOverallAttendance(subjectData));
-
-    const events = getEvents();
-    setUpcomingEvents(events.filter((e) => new Date(e.eventDate) > new Date()).length);
-
-    const complaints = getComplaints();
-    setMyComplaints(complaints.filter((c) => c.submittedBy === u.id).length);
-
-    const lostFound = getLostFound();
-    setOpenLostItems(lostFound.filter((i) => i.status === 'open').length);
-  }, []);
+  const studentRecords = user
+    ? attendanceRecords.filter((record) => record.studentId === user.id)
+    : [];
+  const subjectData = MOCK_SUBJECTS.map((subject) => calculateSubjectAttendance(subject, studentRecords));
+  const overallAttendance = calculateOverallAttendance(subjectData);
+  const upcomingEvents = events.filter((event) => new Date(event.eventDate) > new Date()).length;
+  const myComplaints = user
+    ? complaints.filter((complaint) => complaint.submittedBy === user.id).length
+    : 0;
+  const openLostItems = lostFound.filter((item) => item.status === 'open').length;
 
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 

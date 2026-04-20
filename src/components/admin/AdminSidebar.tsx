@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
-import { logout, getLoggedInUser } from '@/lib/store';
+import { logout, useLoggedInUser } from '@/lib/store';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Dashboard', icon: <path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /> },
@@ -20,8 +19,7 @@ export function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => 
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggle } = useTheme();
-  const [user, setUser] = useState<ReturnType<typeof getLoggedInUser>>(null);
-  useEffect(() => { setUser(getLoggedInUser()); }, []);
+  const user = useLoggedInUser();
   const initials = user?.fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) || '?';
 
   const handleLogout = () => {

@@ -1,33 +1,32 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
-import { getLoggedInUser, markAttendance } from '@/lib/store';
+import { useState, useCallback } from 'react';
+import { markAttendance } from '@/lib/store';
 import { MOCK_SUBJECTS, MOCK_USERS } from '@/lib/mock-data';
-import { Subject, User } from '@/lib/types';
+
+const STUDENTS = MOCK_USERS.filter((user) => user.role === 'student' && !user.isAlumni);
+
+function createEmptyAttendanceMap(): Record<string, boolean> {
+  const initial: Record<string, boolean> = {};
+
+  STUDENTS.forEach((student) => {
+    initial[student.id] = false;
+  });
+
+  return initial;
+}
 
 export default function AdminAttendancePage() {
   const [selectedSubjectId, setSelectedSubjectId] = useState(MOCK_SUBJECTS[0]?.id ?? '');
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [attendance, setAttendance] = useState<Record<string, boolean>>({});
+  const [attendance, setAttendance] = useState<Record<string, boolean>>(() => createEmptyAttendanceMap());
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [admin, setAdmin] = useState<User | null>(null);
 
-  const students = MOCK_USERS.filter((u) => u.role === 'student' && !u.isAlumni);
-
-  // Initialize attendance map (all absent by default)
-  useEffect(() => {
-    setAdmin(getLoggedInUser());
-  }, []);
-
-  useEffect(() => {
-    const initial: Record<string, boolean> = {};
-    students.forEach((s) => {
-      initial[s.id] = false;
-    });
-    setAttendance(initial);
+  const resetAttendance = useCallback(() => {
+    setAttendance(createEmptyAttendanceMap());
     setSaved(false);
-  }, [selectedSubjectId, date]);
+  }, []);
 
   const toggleStudent = useCallback((studentId: string) => {
     setAttendance((prev) => ({ ...prev, [studentId]: !prev[studentId] }));
@@ -37,17 +36,17 @@ export default function AdminAttendancePage() {
   const markAllPresent = useCallback(() => {
     setAttendance((prev) => {
       const updated = { ...prev };
-      students.forEach((s) => {
+      STUDENTS.forEach((s) => {
         updated[s.id] = true;
       });
       return updated;
     });
     setSaved(false);
-  }, [students]);
+  }, []);
 
   const handleSave = useCallback(() => {
     setSaving(true);
-    const records = students.map((s) => ({
+    const records = STUDENTS.map((s) => ({
       studentId: s.id,
       subjectId: selectedSubjectId,
       date,
@@ -60,11 +59,11 @@ export default function AdminAttendancePage() {
       setSaving(false);
       setSaved(true);
     }, 400);
-  }, [students, selectedSubjectId, date, attendance]);
+  }, [selectedSubjectId, date, attendance]);
 
   const selectedSubject = MOCK_SUBJECTS.find((s) => s.id === selectedSubjectId);
   const presentCount = Object.values(attendance).filter(Boolean).length;
-  const totalStudents = students.length;
+  const totalStudents = STUDENTS.length;
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -85,7 +84,10 @@ export default function AdminAttendancePage() {
             <select
               id="subject-select"
               value={selectedSubjectId}
-              onChange={(e) => setSelectedSubjectId(e.target.value)}
+              onChange={(e) => {
+                setSelectedSubjectId(e.target.value);
+                resetAttendance();
+              }}
               className="w-full bg-bg-tertiary border border-border rounded-lg px-3 py-2.5 text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition"
             >
               {MOCK_SUBJECTS.map((s) => (
@@ -105,7 +107,10 @@ export default function AdminAttendancePage() {
               id="date-input"
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setDate(e.target.value);
+                resetAttendance();
+              }}
               className="w-full bg-bg-tertiary border border-border rounded-lg px-3 py-2.5 text-text text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition"
             />
           </div>
@@ -154,7 +159,7 @@ export default function AdminAttendancePage() {
         </div>
 
         <div className="divide-y divide-border">
-          {students.map((student, idx) => {
+          {STUDENTS.map((student, idx) => {
             const isPresent = attendance[student.id] ?? false;
             return (
               <button

@@ -2,26 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getLoggedInUser } from '@/lib/store';
+import { useLoggedInUser } from '@/lib/store';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [ready, setReady] = useState(false);
+  const user = useLoggedInUser();
 
   useEffect(() => {
-    const user = getLoggedInUser();
     if (!user) {
       router.replace('/login');
     } else if (user.role === 'student') {
       router.replace('/dashboard');
-    } else {
-      setReady(true);
     }
-  }, [router]);
+  }, [router, user]);
 
-  if (!ready) return null;
+  if (!user || user.role === 'student') return null;
 
   return (
     <div className="min-h-screen bg-background">

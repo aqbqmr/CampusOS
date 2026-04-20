@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getLoggedInUser, getAttendanceRecords } from '@/lib/store';
+import { useLoggedInUser, useAttendanceRecords } from '@/lib/store';
 import { MOCK_SUBJECTS } from '@/lib/mock-data';
 import { calculateSubjectAttendance, calculateOverallAttendance, getAttendanceColor, getAttendanceBgColor } from '@/lib/utils';
 import { SubjectAttendance } from '@/lib/types';
@@ -100,23 +100,19 @@ function SubjectCard({ data }: { data: SubjectAttendance }) {
 }
 
 export default function StudentAttendancePage() {
-  const [subjectData, setSubjectData] = useState<SubjectAttendance[]>([]);
-  const [overall, setOverall] = useState(0);
+  const user = useLoggedInUser();
+  const attendanceRecords = useAttendanceRecords();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const user = getLoggedInUser();
-    if (!user) return;
-
-    const records = getAttendanceRecords();
-    const studentRecords = records.filter((r) => r.studentId === user.id);
-    const data = MOCK_SUBJECTS.map((s) => calculateSubjectAttendance(s, studentRecords));
-    setSubjectData(data);
-    setOverall(calculateOverallAttendance(data));
-
-    // Delay for animation mount
     requestAnimationFrame(() => setMounted(true));
   }, []);
+
+  const studentRecords = user
+    ? attendanceRecords.filter((record) => record.studentId === user.id)
+    : [];
+  const subjectData = MOCK_SUBJECTS.map((subject) => calculateSubjectAttendance(subject, studentRecords));
+  const overall = calculateOverallAttendance(subjectData);
 
   const shortSubjects = subjectData.filter((s) => s.percentage < 75);
 

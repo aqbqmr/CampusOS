@@ -1,24 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getLostFound, removeLostFoundItem } from '@/lib/store';
+import { removeLostFoundItem, useLostFound } from '@/lib/store';
 import { timeAgo } from '@/lib/utils';
-import { LostFoundItem } from '@/lib/types';
 import { Badge } from '@/components/ui/Badge';
 
 export default function AdminLostFoundPage() {
-  const [items, setItems] = useState<LostFoundItem[]>([]);
-
-  useEffect(() => {
-    setItems(getLostFound());
-  }, []);
+  const items = useLostFound();
 
   const openItems = items.filter((i) => i.status === 'open');
   const resolvedItems = items.filter((i) => i.status === 'resolved');
 
   const handleRemove = (id: string) => {
     removeLostFoundItem(id);
-    setItems(getLostFound());
   };
 
   return (

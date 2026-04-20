@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
-import { logout, getLoggedInUser } from '@/lib/store';
+import { logout, useLoggedInUser } from '@/lib/store';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Home', icon: <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1" /> },
@@ -21,8 +20,7 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggle } = useTheme();
-  const [user, setUser] = useState<ReturnType<typeof getLoggedInUser>>(null);
-  useEffect(() => { setUser(getLoggedInUser()); }, []);
+  const user = useLoggedInUser();
   const initials = user?.fullName.split(' ').map((n) => n[0]).join('').slice(0, 2) || '?';
 
   const handleLogout = () => {

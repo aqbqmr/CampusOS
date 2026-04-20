@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getComplaints, addComplaint, getLoggedInUser } from '@/lib/store';
+import { useState } from 'react';
+import { addComplaint, useComplaints, useLoggedInUser } from '@/lib/store';
 import { formatDate, COMPLAINT_ROUTING } from '@/lib/utils';
-import { Complaint, ComplaintCategory } from '@/lib/types';
+import { ComplaintCategory } from '@/lib/types';
 import { Badge } from '@/components/ui/Badge';
 
 const CATEGORIES: ComplaintCategory[] = [
@@ -40,20 +40,14 @@ const CATEGORY_BADGE_VARIANT: Record<string, 'green' | 'red' | 'yellow' | 'blue'
 };
 
 export default function ComplaintsPage() {
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
-  const [userId, setUserId] = useState('');
+  const complaints = useComplaints();
+  const userId = useLoggedInUser()?.id ?? '';
   const [form, setForm] = useState({
     category: 'hostel' as ComplaintCategory,
     subject: '',
     description: '',
   });
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    const user = getLoggedInUser();
-    if (user) setUserId(user.id);
-    setComplaints(getComplaints());
-  }, []);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,7 +61,6 @@ export default function ComplaintsPage() {
       departmentRouted: COMPLAINT_ROUTING[form.category],
       submittedBy: userId,
     });
-    setComplaints(getComplaints());
     setForm({ category: 'hostel', subject: '', description: '' });
     setSubmitting(false);
   }

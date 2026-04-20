@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getLostFound, addLostFoundItem, resolveLostFoundItem, getLoggedInUser } from '@/lib/store';
+import { useState } from 'react';
+import { addLostFoundItem, resolveLostFoundItem, useLostFound, useLoggedInUser } from '@/lib/store';
 import { timeAgo } from '@/lib/utils';
-import { LostFoundItem } from '@/lib/types';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 
 type TabFilter = 'all' | 'lost' | 'found';
 
 export default function LostFoundPage() {
-  const [items, setItems] = useState<LostFoundItem[]>([]);
-  const [userId, setUserId] = useState('');
-  const [userName, setUserName] = useState('');
+  const items = useLostFound();
+  const user = useLoggedInUser();
+  const userId = user?.id ?? '';
+  const userName = user?.fullName ?? '';
   const [tab, setTab] = useState<TabFilter>('all');
   const [showModal, setShowModal] = useState(false);
 
@@ -21,15 +21,6 @@ export default function LostFoundPage() {
   const [formTitle, setFormTitle] = useState('');
   const [formDesc, setFormDesc] = useState('');
   const [formLocation, setFormLocation] = useState('');
-
-  useEffect(() => {
-    const user = getLoggedInUser();
-    if (user) {
-      setUserId(user.id);
-      setUserName(user.fullName);
-    }
-    setItems(getLostFound());
-  }, []);
 
   const filteredItems = tab === 'all' ? items : items.filter((i) => i.type === tab);
 
@@ -44,7 +35,6 @@ export default function LostFoundPage() {
       postedBy: userId,
       postedByName: userName,
     });
-    setItems(getLostFound());
     setFormTitle('');
     setFormDesc('');
     setFormLocation('');
@@ -54,7 +44,6 @@ export default function LostFoundPage() {
 
   const handleResolve = (id: string) => {
     resolveLostFoundItem(id);
-    setItems(getLostFound());
   };
 
   return (

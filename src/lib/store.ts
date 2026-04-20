@@ -1,5 +1,6 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import { User, LostFoundItem, FoodRating, Complaint, CampusEvent, ChatMessage, AttendanceRecord } from './types';
 import { MOCK_USERS, MOCK_LOST_FOUND, MOCK_FOOD_RATINGS, MOCK_COMPLAINTS, MOCK_EVENTS, MOCK_ATTENDANCE } from './mock-data';
 import { generateId } from './utils';
@@ -14,19 +15,89 @@ const STORAGE_KEYS = {
   attendance: 'campusos_attendance',
 } as const;
 
-function getItem<T>(key: string, fallback: T): T {
+const STORE_CHANGE_EVENT = 'campusos:store-change';
+const EMPTY_CHAT_MESSAGES: ChatMessage[] = [];
+const STORAGE_CACHE = new Map<StorageKey, { raw: string | null; value: unknown }>();
+
+type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
+
+function getItem<T>(key: StorageKey, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
+  let raw: string | null = null;
+
   try {
-    const stored = localStorage.getItem(key);
-    return stored ? JSON.parse(stored) : fallback;
+    raw = localStorage.getItem(key);
+
+    const cached = STORAGE_CACHE.get(key);
+    if (cached && cached.raw === raw) {
+      return cached.value as T;
+    }
+
+    const value = raw ? (JSON.parse(raw) as T) : fallback;
+    STORAGE_CACHE.set(key, { raw, value });
+    return value;
   } catch {
+    STORAGE_CACHE.set(key, { raw, value: fallback });
     return fallback;
   }
 }
 
-function setItem<T>(key: string, value: T): void {
+function emitStoreChange(key: StorageKey): void {
   if (typeof window === 'undefined') return;
-  localStorage.setItem(key, JSON.stringify(value));
+  window.dispatchEvent(new CustomEvent(STORE_CHANGE_EVENT, { detail: { key } }));
+}
+
+function setItem<T>(key: StorageKey, value: T): void {
+  if (typeof window === 'undefined') return;
+  const raw = JSON.stringify(value);
+  localStorage.setItem(key, raw);
+  STORAGE_CACHE.set(key, { raw, value });
+  emitStoreChange(key);
+}
+
+function removeItem(key: StorageKey): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(key);
+  STORAGE_CACHE.delete(key);
+  emitStoreChange(key);
+}
+
+function subscribeToStorageKey(key: StorageKey, callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+
+  const handleChange = (event: Event) => {
+    if (event instanceof StorageEvent) {
+      if (!event.key || event.key === key) {
+        callback();
+      }
+      return;
+    }
+
+    const customEvent = event as CustomEvent<{ key?: StorageKey }>;
+    if (!customEvent.detail?.key || customEvent.detail.key === key) {
+      callback();
+    }
+  };
+
+  window.addEventListener('storage', handleChange);
+  window.addEventListener(STORE_CHANGE_EVENT, handleChange as EventListener);
+
+  return () => {
+    window.removeEventListener('storage', handleChange);
+    window.removeEventListener(STORE_CHANGE_EVENT, handleChange as EventListener);
+  };
+}
+
+function useStorageValue<T>(
+  key: StorageKey,
+  getSnapshot: () => T,
+  getServerSnapshot: () => T
+): T {
+  return useSyncExternalStore(
+    (callback) => subscribeToStorageKey(key, callback),
+    getSnapshot,
+    getServerSnapshot
+  );
 }
 
 // Auth
@@ -47,8 +118,7 @@ export function getLoggedInUser(): User | null {
 }
 
 export function logout(): void {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem(STORAGE_KEYS.user);
+  removeItem(STORAGE_KEYS.user);
 }
 
 // Lost & Found
@@ -213,10 +283,38 @@ export function markAttendance(records: { studentId: string; subjectId: string; 
   setItem(STORAGE_KEYS.attendance, allRecords);
 }
 
+export function useLoggedInUser(): User | null {
+  return useStorageValue(STORAGE_KEYS.user, getLoggedInUser, () => null);
+}
+
+export function useLostFound(): LostFoundItem[] {
+  return useStorageValue(STORAGE_KEYS.lostFound, getLostFound, () => MOCK_LOST_FOUND);
+}
+
+export function useFoodRatings(): FoodRating[] {
+  return useStorageValue(STORAGE_KEYS.ratings, getFoodRatings, () => MOCK_FOOD_RATINGS);
+}
+
+export function useComplaints(): Complaint[] {
+  return useStorageValue(STORAGE_KEYS.complaints, getComplaints, () => MOCK_COMPLAINTS);
+}
+
+export function useEvents(): CampusEvent[] {
+  return useStorageValue(STORAGE_KEYS.events, getEvents, () => MOCK_EVENTS);
+}
+
+export function useChatMessages(): ChatMessage[] {
+  return useStorageValue(STORAGE_KEYS.chat, getChatMessages, () => EMPTY_CHAT_MESSAGES);
+}
+
+export function useAttendanceRecords(): AttendanceRecord[] {
+  return useStorageValue(STORAGE_KEYS.attendance, getAttendanceRecords, () => MOCK_ATTENDANCE);
+}
+
 // Reset
 export function resetAllData(): void {
   if (typeof window === 'undefined') return;
   Object.values(STORAGE_KEYS).forEach((key) => {
-    if (key !== STORAGE_KEYS.user) localStorage.removeItem(key);
+    if (key !== STORAGE_KEYS.user) removeItem(key);
   });
 }

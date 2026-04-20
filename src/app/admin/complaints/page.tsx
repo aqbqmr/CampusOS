@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getComplaints, updateComplaintStatus, getLoggedInUser } from '@/lib/store';
-import { formatDate, COMPLAINT_ROUTING } from '@/lib/utils';
+import { useState } from 'react';
+import { updateComplaintStatus, useComplaints } from '@/lib/store';
+import { formatDate } from '@/lib/utils';
 import { Complaint, ComplaintCategory } from '@/lib/types';
 import { Badge } from '@/components/ui/Badge';
 
@@ -49,16 +49,12 @@ const CATEGORY_BADGE_VARIANT: Record<string, 'green' | 'red' | 'yellow' | 'blue'
 };
 
 export default function AdminComplaintsPage() {
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const complaints = useComplaints();
   const [categoryFilter, setCategoryFilter] = useState<ComplaintCategory | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<Complaint['status'] | 'all'>('all');
   const [respondingId, setRespondingId] = useState<string | null>(null);
   const [responseText, setResponseText] = useState('');
   const [responseStatus, setResponseStatus] = useState<Complaint['status']>('pending');
-
-  useEffect(() => {
-    setComplaints(getComplaints());
-  }, []);
 
   const filtered = complaints.filter((c) => {
     if (categoryFilter !== 'all' && c.category !== categoryFilter) return false;
@@ -74,7 +70,6 @@ export default function AdminComplaintsPage() {
 
   function handleSaveResponse(id: string) {
     updateComplaintStatus(id, responseStatus, responseText.trim() || undefined);
-    setComplaints(getComplaints());
     setRespondingId(null);
     setResponseText('');
   }
