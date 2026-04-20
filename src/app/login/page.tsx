@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { COLLEGE_NAME } from '@/lib/branding';
 import { login } from '@/lib/store';
 
 export default function LoginPage() {
@@ -38,7 +39,7 @@ export default function LoginPage() {
             </svg>
           </div>
           <h1 className="text-3xl font-bold text-text">CampusOS</h1>
-          <p className="text-text-dim mt-1">Smart Campus Super-App — NIT Trichy</p>
+          <p className="text-text-dim mt-1">Smart Campus Super-App — {COLLEGE_NAME}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-bg-secondary border border-border rounded-2xl p-6 space-y-4">

@@ -5,7 +5,7 @@ Aakib Siddiki | Md Nehal Anwar | Asif Ali | Mubashir Nawaz
 
 ## What the project is
 
-CampusOS is a role-based campus super-app built for NIT Trichy style workflows. It combines student-facing daily utilities with admin-side operations in one product:
+CampusOS is a role-based campus super-app built for DGI Greater Noida style workflows. It combines student-facing daily utilities with admin-side operations in one product:
 
 - attendance tracking
 - mess menu and meal ratings

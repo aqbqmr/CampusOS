@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
+import { COLLEGE_SHORT_NAME } from '@/lib/branding';
 import { logout, useLoggedInUser } from '@/lib/store';
 
 const NAV_ITEMS = [
@@ -42,7 +43,7 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
             </div>
             <div>
               <h1 className="text-base font-bold text-text">CampusOS</h1>
-              <p className="text-xs text-text-muted">NIT Trichy</p>
+              <p className="text-xs text-text-muted">{COLLEGE_SHORT_NAME}</p>
             </div>
           </Link>
         </div>

@@ -1,4 +1,5 @@
 import { MOCK_MESS_MENU, MOCK_EVENTS } from './mock-data';
+import { COLLEGE_NAME } from './branding';
 import { getDayName, getCurrentMealType } from './utils';
 
 interface TopicResponse {
@@ -30,7 +31,7 @@ const CAMPUS_KNOWLEDGE: TopicResponse[] = [
   {
     keywords: ['wifi', 'internet', 'network', 'lan'],
     responses: [
-      '🌐 **Campus WiFi:**\n- SSID: `NITT-Student` (for students) / `NITT-Faculty` (for staff)\n- Login with your roll number and institutional email password\n- Speed: Up to 50 Mbps\n- Issues? Contact IT Helpdesk: Block A, Room 102 or call +91 431 250 3100\n- LAN ports available in all hostel rooms',
+      '🌐 **Campus WiFi:**\n- SSID: `DGI-Student` (for students) / `DGI-Faculty` (for staff)\n- Login with your roll number and institutional email password\n- Speed: Up to 50 Mbps\n- Issues? Contact IT Helpdesk: Block A, Room 102 or call +91 431 250 3100\n- LAN ports available in all hostel rooms',
     ],
   },
   {
@@ -66,19 +67,19 @@ const CAMPUS_KNOWLEDGE: TopicResponse[] = [
   {
     keywords: ['club', 'society', 'nss', 'ncc', 'coding', 'robotics', 'literary'],
     responses: [
-      '🎯 **Student Clubs & Societies:**\n- **Technical:** Coding Club, Robotics Club, AI/ML Society, Electronics Club\n- **Cultural:** Music Club, Dance Troupe, Drama Society, Photography Club\n- **Service:** NSS, NCC, Rotaract Club\n- **Literary:** Debate Society, Quiz Club, Literary Circle\n\nClub fair happens every semester in Week 2. Follow @nitt_clubs on Instagram.',
+      '🎯 **Student Clubs & Societies:**\n- **Technical:** Coding Club, Robotics Club, AI/ML Society, Electronics Club\n- **Cultural:** Music Club, Dance Troupe, Drama Society, Photography Club\n- **Service:** NSS, NCC, Rotaract Club\n- **Literary:** Debate Society, Quiz Club, Literary Circle\n\nClub fair happens every semester in Week 2. Follow the official DGI student clubs page for updates.',
     ],
   },
   {
     keywords: ['fee', 'payment', 'scholarship', 'financial'],
     responses: [
-      '💰 **Fee & Scholarships:**\n- Fee payment portal: fees.nitt.edu\n- Semester fee deadline: Within 2 weeks of semester start\n- Merit scholarships: Top 10% in each department\n- Need-based aid: Apply through Dean of Students office\n- Contact: Accounts Section, Admin Block, Ground Floor',
+      '💰 **Fee & Scholarships:**\n- Fee payment portal: DGI student ERP\n- Semester fee deadline: Within 2 weeks of semester start\n- Merit scholarships: Top 10% in each department\n- Need-based aid: Apply through Dean of Students office\n- Contact: Accounts Section, Admin Block, Ground Floor',
     ],
   },
   {
     keywords: ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'help'],
     responses: [
-      '👋 Hello! I\'m CampusOS AI, your smart campus assistant for NIT Trichy.\n\nI can help you with:\n- 📚 Library hours & facilities\n- 🍽️ Today\'s mess menu\n- 📅 Upcoming events\n- 🏠 Hostel info\n- 🌐 WiFi & IT support\n- 🚌 Bus schedules\n- 💼 Placement info\n- 🏥 Health centre\n\nJust ask me anything about campus!',
+      `👋 Hello! I'm CampusOS AI, your smart campus assistant for ${COLLEGE_NAME}.\n\nI can help you with:\n- 📚 Library hours & facilities\n- 🍽️ Today's mess menu\n- 📅 Upcoming events\n- 🏠 Hostel info\n- 🌐 WiFi & IT support\n- 🚌 Bus schedules\n- 💼 Placement info\n- 🏥 Health centre\n\nJust ask me anything about campus!`,
     ],
   },
   {
