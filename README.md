@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Next.js Project 🚀
 
-## Getting Started
+This project is built using Next.js (created with create-next-app).
 
-First, run the development server:
+Running the Project
 
-```bash
+To start the development server, just run:
+
 npm run dev
-# or
+
+or if you use other package managers:
+
 yarn dev
-# or
 pnpm dev
-# or
 bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open your browser and go to:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+You should see the app running there.
 
-## Learn More
+Editing
 
-To learn more about Next.js, take a look at the following resources:
+The main page is inside:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+app/page.tsx
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+You can start editing from there, and changes will automatically reflect in the browser.
 
-## Deploy on Vercel
+About the Project
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Built using Next.js (App Router)
+- Uses optimized fonts via next/font
+- Simple setup for learning and building fast apps
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Notes
+
+This project is mainly for learning and experimenting with Next.js. I’ll keep improving it as I learn more features and concepts.
+
+Resources I Used
+
+- Next.js official docs: https://nextjs.org/docs
+- Some tutorials and YouTube videos
+- build with claude AI (Assisted) 
+---
